@@ -1,0 +1,3 @@
+predicted suppressed count 2000
+predicted unsuppressed count 0
+total 2000

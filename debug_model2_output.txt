@@ -1,0 +1,10 @@
+total rows 37400
+suppressed rows 32772
+unsuppressed rows 4628
+unsuppressed raw row first 5 [('subcounty', 'Starehe'), ('age', np.int64(52)), ('gender', 'F'), ('marital_status', 'Married'), ('occupation', 'Trader'), ('education_level', 'Primary school education'), ('person_present', 'Treatment supporter (TS)'), ('differentiated_care', 'Fast Track'), ('months_on_art', np.int64(228)), ('time_to_linkage', 'More than 2 Weeks')]
+level1 prob [[0.85191713 0.14808287]]
+meta prob [[9.99999722e-01 2.78036231e-07]]
+meta pred [0]
+sample form level1 prob [[0.88989021 0.11010979]]
+sample form meta prob [[9.99999893e-01 1.06504481e-07]]
+sample pred [0]

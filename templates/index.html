@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dr. Mbithi Viral Load Prediction App</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgb(60, 252, 2);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { 
+            color: #333; 
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Top Results Card */
+        .result-top {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            color: rgb(255, 230, 0);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            text-align: center;
+        }
+        .result-top h2 {
+            margin: 0 0 15px 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .prediction-status {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.15);
+            animation: pulseResult 1.2s ease-in-out infinite alternate;
+        }
+        .probability-row {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        @keyframes pulseResult {
+            0% {
+                background: rgba(255,255,255,0.15);
+                color: #ffffff;
+                transform: scale(1);
+            }
+            50% {
+                background: rgba(255,255,255,0.35);
+                color: #ffd700;
+                transform: scale(1.02);
+            }
+            100% {
+                background: rgba(255,255,255,0.15);
+                color: #ffffff;
+                transform: scale(1);
+            }
+        }
+        .probability-box {
+            background: rgba(255,255,255,0.15);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* Left Side - Input Form */
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        .input-section h2 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group { 
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        label { 
+            display: block; 
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            min-width: 180px;
+            white-space: nowrap;
+        }
+        input[type="text"], input[type="number"], select { 
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        input[type="submit"] { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            padding: 14px 32px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        input[type="submit"]:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        input[type="submit"]:active { 
+            transform: translateY(0);
+        }
+
+        /* Right Side - Output */
+        .output-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .feature-strengths {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .feature-strengths h3 {
+            color: #333;
+            font-size: 18px;
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sensitivity { 
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .sensitivity h3 { 
+            color: #333;
+            font-size: 18px;
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sensitivity p { margin: 0 0 12px 0; }
+
+        .feature-list { 
+            list-style: none; 
+            padding: 0;
+            margin: 0;
+        }
+        .feature-list li { 
+            padding: 12px;
+            margin: 8px 0; 
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .feature-list strong {
+            color: #333;
+            flex: 1;
+            min-width: 120px;
+        }
+        .feature-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 140px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .feature-percent {
+            font-size: 13px;
+            color: #333;
+            white-space: nowrap;
+        }
+        .bar { 
+            display: inline-block; 
+            height: 12px; 
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px; 
+            min-width: 2%;
+            margin-top: 0;
+            flex: 1;
+        }
+
+        .feature-importance {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .feature-importance h3 {
+            color: #333;
+            font-size: 18px;
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .feature-importance p { margin: 0 0 12px 0; }
+
+        .bar { 
+            display: inline-block; 
+            height: 24px; 
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px; 
+            min-width: 2%;
+            margin-top: 4px;
+        }
+
+        /* Alert boxes */
+        .alert {
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 5px solid;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            border-left-color: #ff9800;
+        }
+        .alert-info {
+            background-color: #e8f4fd;
+            border-left-color: #2196F3;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border-left-color: #4CAF50;
+        }
+        .alert strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn-orange { background-color: #ff9800; }
+        .btn-red { background-color: #d32f2f; }
+        .btn-green { background-color: #4CAF50; }
+        .btn-blue { background-color: #1976D2; }
+        .btn-purple { background-color: #9C27B0; }
+
+        button[type="submit"] {
+            background-color: #2196F3 !important;
+        }
+
+        a.btn-link {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            display: inline-block;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+        a.btn-link:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .result-top {
+                padding: 20px;
+            }
+            .prediction-status {
+                font-size: 36px;
+            }
+            .probability-row {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Viral Load Suppression Prediction</h1>
+        
+        <!-- <div class="alert alert-info" style="margin-bottom: 30px;">
+            <strong>👋 Welcome to Viral Load determination using machine learning.</strong><br>
+            Proceed to enter your data below and click "Predict" to see suppression result.
+        </div> -->
+        
+        {% if model_warning %}
+        <div class="alert alert-warning">
+            <strong>⚠️ Model Warning</strong>
+            {{ model_warning }}
+        </div>
+        {% endif %}
+        
+        {% if generated_title %}
+        <div class="alert alert-success">
+            <strong>✓ Example Loaded</strong>
+            {{ generated_title }} has been loaded into the form.
+        </div>
+        {% endif %}
+        
+        <!-- Top Results Card -->
+        {% if result %}
+        <div class="result-top">
+            <h2>🎯 Prediction Result</h2>
+            <div class="prediction-status">
+                {{ result['prediction'] }}
+            </div>
+            <div class="probability-row">
+                <div class="probability-box">
+                    <strong>Suppressed:</strong><br>{{ result['prob_suppressed'] }}%
+                </div>
+                <div class="probability-box">
+                    <strong>Unsuppressed:</strong><br>{{ result['prob_unsuppressed'] }}%
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Two Column Layout -->
+        <div class="main-layout">
+            <!-- Left Column: Input Form -->
+            <div class="input-section">
+                <form method="post" onsubmit="return validateForm()">
+                    <h2>📋 Patient Input Features</h2>
+                    {% for feature in features %}
+                    <div class="form-group">
+                        <label for="{{ feature }}">{{ feature|replace('_', ' ')|title }}:</label>
+                        {% if feature in categoricals %}
+                        <select name="{{ feature }}" id="{{ feature }}" required>
+                            <option value="">-- Select --</option>
+                            {% for val in uniques[feature] %}
+                            <option value="{{ val }}" {% if generated_values.get(feature) == val %}selected{% elif previous_values.get(feature) == val %}selected{% endif %}>{{ val }}</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <input type="number" name="{{ feature }}" id="{{ feature }}" step="0.01" 
+                               value="{% if generated_values.get(feature) %}{{ generated_values[feature] }}{% elif previous_values.get(feature) %}{{ previous_values[feature] }}{% endif %}"
+                               {% if numerical_ranges[feature] %}
+                               placeholder="Range: {{ numerical_ranges[feature]['min']|round(2) }} to {{ numerical_ranges[feature]['max']|round(2) }} (avg: {{ numerical_ranges[feature]['mean']|round(2) }})"
+                               {% endif %}>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <input type="submit" value="🔍 Predict">
+                </form>
+            </div>
+
+            <!-- Right Column: Output -->
+            <div class="output-section">
+                {% if result %}
+                <!-- Feature Sensitivity -->
+                <div class="sensitivity">
+                    <h3>⚡ Feature Sensitivity</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 16px;">Features that would impact this prediction if adjusted:</p>
+                    {% if result['sensitivity'] %}
+                    <ul class="feature-list">
+                        {% for feat, impact in result['sensitivity'].items()|list %}
+                        <li>
+                            <strong>{{ feat|replace('_', ' ')|title }}</strong>
+                            <div class="feature-bar-row">
+                                <span class="feature-percent">{{ impact }}%</span>
+                                <div class="bar" style="width: {{ impact }}%;"></div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p style="color: #999; font-size: 14px;">No significant sensitivity detected for current inputs.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Global Feature Importance -->
+                {% if feature_importances %}
+                <div class="feature-importance">
+                    <h3>🏆 Feature Strengths</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 16px;">Features ranked by overall impact on predictions:</p>
+                    <ul class="feature-list">
+                        {% for feat, weight in feature_importances.items()|list %}
+                        <li>
+                            <strong>{{ feat|replace('_', ' ')|title }}</strong>
+                            <div class="feature-bar-row">
+                                <span class="feature-percent">{{ weight }}%</span>
+                                <div class="bar" style="width: {{ weight }}%; background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);"></div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Input Summary -->
+                <div class="feature-strengths">
+                    <h3>📝 Your Input Values</h3>
+                    <ul class="feature-list">
+                    {% for k, v in result['inputs'].items() %}
+                    <li>
+                        <strong>{{ k|replace('_', ' ')|title }}</strong>
+                        <span style="color: #666;">{{ v }}</span>
+                    </li>
+                    {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="/" class="btn-link" style="flex: 1; text-align: center;">➕ New Prediction</a>
+                </div>
+                {% else %}
+                <div style="padding: 40px; text-align: center; color: #999;">
+                    <p style="font-size: 16px;">👈 Fill in the patient details on the left and click predict to see results here.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Bottom Utility Sections -->
+        {% if previous_values %}
+        <div class="alert alert-info" style="margin-top: 30px;">
+            <strong>💾 Previous Values Available</strong>
+            You can quickly reuse your last prediction inputs.
+            <form method="post" style="display: inline; margin-top: 8px;">
+                <input type="hidden" name="action" value="load_previous">
+                <button type="submit" class="btn btn-blue">Load Previous Values</button>
+            </form>
+        </div>
+        {% endif %}
+        
+        <div class="alert alert-warning" style="margin-top: 15px;">
+            <strong>🎲 Generate Example Values</strong>
+            Click a button to load values that are likely to result in the corresponding prediction.
+            <div class="button-group" style="margin-top: 10px;">
+                <form method="post" style="display: inline;">
+                    <input type="hidden" name="action" value="generate_unsuppressed">
+                    <button type="submit" class="btn btn-orange">Unsuppressed</button>
+                </form>
+                <form method="post" style="display: inline;">
+                    <input type="hidden" name="action" value="generate_suppressed">
+                    <button type="submit" class="btn btn-green">Suppressed</button>
+                </form>
+                <form method="post" style="display: inline;">
+                    <input type="hidden" name="action" value="generate_random">
+                    <button type="submit" class="btn btn-purple">Random</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        function validateForm() {
+            const selects = document.querySelectorAll('select[required]');
+            for (let select of selects) {
+                if (select.value === '' || select.value === null) {
+                    alert('Please fill in all required fields: ' + select.previousElementSibling.textContent);
+                    return false;
+                }
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

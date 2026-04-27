@@ -1,0 +1,8 @@
+level1 classes: [0 1]
+meta classes: [0 1]
+meta type: <class 'sklearn.linear_model._logistic.LogisticRegression'>
+has predict_proba True
+has predict True
+dummy level1 proba: [[0.90468323 0.09531677]]
+dummy meta proba: [[9.99999927e-01 7.32862747e-08]]
+dummy meta pred: [0]

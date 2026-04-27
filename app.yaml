@@ -1,0 +1,20 @@
+name: mbithi-viral-load-prediction
+services:
+- name: web
+  github:
+    branch: main
+    repo: YOUR_GITHUB_USERNAME/mbithi-analysis2
+  build_command: pip install -r requirements.txt
+  http_port: 8080
+  source_dir: .
+  envs:
+  - key: FLASK_ENV
+    value: production
+  - key: PYTHONUNBUFFERED
+    value: "1"
+  run_command: gunicorn --bind 0.0.0.0:8080 wsgi:app
+static_sites:
+- source_dir: templates
+  routes:
+  - path: /templates
+    destination: /
